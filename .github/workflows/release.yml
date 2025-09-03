@@ -163,8 +163,11 @@ jobs:
             CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
             -allowProvisioningUpdates
       - name: Export app # create .app
+<<<<<<< HEAD
         env:
           DEVELOPMENT_TEAM: ${{ vars.DEVELOPMENT_TEAM_ID }}
+=======
+>>>>>>> eded45a (Update release.yml export)
         run: |
           # Create export options plist in temporary directory to avoid modifying the repo
           TEMP_PLIST="$RUNNER_TEMP/export_options.plist"
@@ -177,8 +180,11 @@ jobs:
             <string>${EXPORT_METHOD}</string>
             <key>signingStyle</key>
             <string>automatic</string>
+<<<<<<< HEAD
             <key>teamID</key>
             <string>$DEVELOPMENT_TEAM</string>
+=======
+>>>>>>> eded45a (Update release.yml export)
           </dict>
           </plist>
           EOF
