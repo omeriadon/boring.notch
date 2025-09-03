@@ -71,6 +71,13 @@ jobs:
             if (pr.data.draft || !pr.data.mergeable) {
               core.setFailed("PR is not ready to be merged");
             }
+            const membership = await github.rest.orgs.getMembershipForUser({
+              org: context.repo.owner,
+              username: github.event.comment.user.login,
+            });
+            if (membership.data.role !== 'admin') {
+              core.setFailed("User is not an organization admin");
+            }
       - uses: actions/checkout@v3
         if: success()
         with:
