@@ -24,6 +24,6 @@ struct PlaybackState {
     var playbackRate: Double = 1
     var isShuffled: Bool = false
     var repeatMode: RepeatMode = .off
-    var lastUpdated: Date = Date.distantPast
+    var lastUpdated: Date = .distantPast
     var artwork: Data?
 }

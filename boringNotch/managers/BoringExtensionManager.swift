@@ -25,17 +25,16 @@ enum StatusModel {
 }
 
 class BoringExtensionManager: ObservableObject {
-    
     @Published var installedExtensions: [Extension] = [] {
         didSet {
             print("Extensions installed: \(installedExtensions)")
         }
     }
-    
+
     var extensions = [
         clipboardExtension,
         hudExtension,
-        downloadManagerExtension
+        downloadManagerExtension,
     ]
 
     init() {

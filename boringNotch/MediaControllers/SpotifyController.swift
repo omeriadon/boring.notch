@@ -5,25 +5,26 @@
 //  Created by Alexander on 2025-03-29.
 //
 
-import Foundation
 import Combine
+import Foundation
 import SwiftUI
 
 class SpotifyController: MediaControllerProtocol {
     // MARK: - Properties
-    @Published private var playbackState: PlaybackState = PlaybackState(
+
+    @Published private var playbackState: PlaybackState = .init(
         bundleIdentifier: "com.spotify.client"
     )
-    
+
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
     }
-    
+
     private var notificationTask: Task<Void, Never>?
-    
-    //Constant for time between command and update
+
+    // Constant for time between command and update
     let commandUpdateDelay: Duration = .milliseconds(25)
-    
+
     init() {
         setupPlaybackStateChangeObserver()
         Task {
@@ -32,81 +33,82 @@ class SpotifyController: MediaControllerProtocol {
             }
         }
     }
-    
+
     private func setupPlaybackStateChangeObserver() {
         notificationTask = Task { @Sendable [weak self] in
             let notifications = DistributedNotificationCenter.default().notifications(
                 named: NSNotification.Name("com.spotify.client.PlaybackStateChanged")
             )
-            
+
             for await _ in notifications {
                 await self?.updatePlaybackInfo()
             }
         }
     }
-    
+
     deinit {
         notificationTask?.cancel()
     }
-    
+
     // MARK: - Protocol Implementation
+
     func play() async {
         await executeCommand("play")
     }
-    
+
     func pause() async {
         await executeCommand("pause")
     }
-    
+
     func togglePlay() async {
         await executeCommand("playpause")
     }
-    
+
     func nextTrack() async {
         await executeCommand("next track")
     }
-    
+
     func previousTrack() async {
         await executeCommand("previous track")
     }
-    
+
     func seek(to time: Double) async {
         await executeCommand("set player position to \(time)")
         try? await Task.sleep(for: commandUpdateDelay)
         await updatePlaybackInfo()
     }
-    
+
     func toggleShuffle() async {
         await executeCommand("set shuffling to not shuffling")
         try? await Task.sleep(for: commandUpdateDelay)
         await updatePlaybackInfo()
     }
-    
+
     func toggleRepeat() async {
         await executeCommand("set repeating to not repeating")
         try? await Task.sleep(for: commandUpdateDelay)
         await updatePlaybackInfo()
     }
-    
+
     func isActive() -> Bool {
         let runningApps = NSWorkspace.shared.runningApplications
         return runningApps.contains { $0.bundleIdentifier == playbackState.bundleIdentifier }
     }
-    
+
     func updatePlaybackInfo() async {
         guard let descriptor = try? await fetchPlaybackInfoAsync() else { return }
         guard descriptor.numberOfItems >= 9 else { return }
-        
+
         let isPlaying = descriptor.atIndex(1)?.booleanValue ?? false
         let currentTrack = descriptor.atIndex(2)?.stringValue ?? "Unknown"
         let currentTrackArtist = descriptor.atIndex(3)?.stringValue ?? "Unknown"
         let currentTrackAlbum = descriptor.atIndex(4)?.stringValue ?? "Unknown"
         let currentTime = descriptor.atIndex(5)?.doubleValue ?? 0
-        let duration = (descriptor.atIndex(6)?.doubleValue ?? 0)/1000
+        let duration = (descriptor.atIndex(6)?.doubleValue ?? 0) / 1000
         let isShuffled = descriptor.atIndex(7)?.booleanValue ?? false
         let isRepeating = descriptor.atIndex(8)?.booleanValue ?? false
         let artworkURL = descriptor.atIndex(9)?.stringValue ?? ""
-        
+
         let state = PlaybackState(
             bundleIdentifier: "com.spotify.client",
             isPlaying: isPlaying,
@@ -120,9 +122,9 @@ class SpotifyController: MediaControllerProtocol {
             repeatMode: isRepeating ? .all : .off,
             lastUpdated: Date()
         )
-        
-        self.playbackState = state
-        
+
+        playbackState = state
+
         // Load artwork asynchronously and update the state when complete
         if !artworkURL.isEmpty, let url = URL(string: artworkURL) {
             let currentState = state
@@ -137,14 +139,14 @@ class SpotifyController: MediaControllerProtocol {
             }
         }
     }
-    
-// MARK: - Private Methods
-    
+
+    // MARK: - Private Methods
+
     private func executeCommand(_ command: String) async {
         let script = "tell application \"Spotify\" to \(command)"
         try? await AppleScriptHelper.executeVoid(script)
     }
-    
+
     private func fetchPlaybackInfoAsync() async throws -> NSAppleEventDescriptor? {
         let script = """
         tell application "Spotify"
@@ -165,7 +167,7 @@ class SpotifyController: MediaControllerProtocol {
             end try
         end tell
         """
-        
+
         return try await AppleScriptHelper.execute(script)
     }
 }

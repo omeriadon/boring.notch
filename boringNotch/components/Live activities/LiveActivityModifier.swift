@@ -17,14 +17,14 @@ struct LiveActivityModifier<Left: View, Right: View>: ViewModifier {
     let `for`: ActivityType
     let leftContent: () -> Left
     let rightContent: () -> Right
-    
+
     func body(content: Content) -> some View {
         content
             .overlay(
                 HStack {
                     leftContent()
                     Spacer()
-                        //.frame(minWidth: vm.closedNotchSize.width)
+                    // .frame(minWidth: vm.closedNotchSize.width)
                     rightContent()
                 }
                 .padding()
@@ -38,6 +38,6 @@ extension View {
         @ViewBuilder left: @escaping () -> Left,
         @ViewBuilder right: @escaping () -> Right
     ) -> some View {
-        self.modifier(LiveActivityModifier(for: activityId, leftContent: left, rightContent: right))
+        modifier(LiveActivityModifier(for: activityId, leftContent: left, rightContent: right))
     }
 }

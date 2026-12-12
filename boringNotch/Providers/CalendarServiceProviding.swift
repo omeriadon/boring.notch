@@ -1,5 +1,5 @@
 //
-//  CalendarServiceProvider.swift
+//  CalendarServiceProviding.swift
 //  Calendr
 //
 //  Created by Paker on 31/12/20.
@@ -7,8 +7,8 @@
 //  Modified by Alexander on 08/06/25
 //
 
-import Foundation
 @preconcurrency import EventKit
+import Foundation
 
 protocol CalendarServiceProviding {
     func requestAccess(to type: EKEntityType) async throws -> Bool
@@ -18,7 +18,7 @@ protocol CalendarServiceProviding {
 
 class CalendarService: CalendarServiceProviding {
     private let store = EKEventStore()
-    
+
     @MainActor
     func requestAccess(to type: EKEntityType) async throws -> Bool {
         if #available(macOS 14.0, *) {
@@ -34,7 +34,7 @@ class CalendarService: CalendarServiceProviding {
             return try await store.requestAccess(to: type)
         }
     }
-    
+
     private func hasAccess(to entityType: EKEntityType) -> Bool {
         let status = EKEventStore.authorizationStatus(for: entityType)
         if #available(macOS 14.0, *) {
@@ -43,27 +43,27 @@ class CalendarService: CalendarServiceProviding {
             return status == .authorized
         }
     }
-    
+
     func calendars() async -> [CalendarModel] {
         var calendars: [EKCalendar] = []
-        
+
         for type in [EKEntityType.event, .reminder] where hasAccess(to: type) {
             calendars.append(contentsOf: store.calendars(for: type))
         }
-        
+
         return calendars.map { CalendarModel(from: $0) }
     }
-    
+
     func events(from start: Date, to end: Date, calendars ids: [String]) async -> [EventModel] {
-        let allCalendars = await self.calendars()
+        let allCalendars = await calendars()
         let filteredCalendars = allCalendars.filter { ids.isEmpty || ids.contains($0.id) }
         let ekCalendars = filteredCalendars.compactMap { calendarModel in
             store.calendars(for: .event).first { $0.calendarIdentifier == calendarModel.id } ??
-            store.calendars(for: .reminder).first { $0.calendarIdentifier == calendarModel.id }
+                store.calendars(for: .reminder).first { $0.calendarIdentifier == calendarModel.id }
         }
-        
+
         var events: [EventModel] = []
-        
+
         // Fetch regular events
         if hasAccess(to: .event) {
             let eventCalendars = ekCalendars.filter { store.calendars(for: .event).contains($0) }
@@ -71,20 +71,20 @@ class CalendarService: CalendarServiceProviding {
             let ekEvents = store.events(matching: predicate)
             events.append(contentsOf: ekEvents.compactMap { EventModel(from: $0) })
         }
-        
+
         // Fetch reminders
         if hasAccess(to: .reminder) {
             let reminderCalendars = ekCalendars.filter { store.calendars(for: .reminder).contains($0) }
             events.append(contentsOf: await fetchReminders(from: start, to: end, calendars: reminderCalendars))
         }
-        
+
         return events.sorted { $0.start < $1.start }
     }
-    
+
     private func fetchReminders(from start: Date, to end: Date, calendars: [EKCalendar]) async -> [EventModel] {
         await withTaskGroup(of: [EKReminder].self) { group in
             var allReminders: [EKReminder] = []
-            
+
             // Fetch incomplete reminders
             group.addTask {
                 await withCheckedContinuation { continuation in
@@ -98,7 +98,7 @@ class CalendarService: CalendarServiceProviding {
                     }
                 }
             }
-            
+
             // Fetch completed reminders
             group.addTask {
                 await withCheckedContinuation { continuation in
@@ -112,20 +112,20 @@ class CalendarService: CalendarServiceProviding {
                     }
                 }
             }
-            
+
             for await reminders in group {
                 allReminders.append(contentsOf: reminders)
             }
-            
+
             // Remove duplicates and convert to EventModel
             let uniqueReminders = Dictionary(grouping: allReminders, by: \.calendarItemIdentifier)
                 .compactMapValues { $0.first }
                 .values
-            
+
             return Array(uniqueReminders.compactMap { EventModel(from: $0) })
         }
     }
-    
+
     func setReminderCompleted(reminderID: String, completed: Bool) async {
         guard let reminder = store.calendarItem(withIdentifier: reminderID) as? EKReminder else { return }
         reminder.isCompleted = completed
@@ -155,7 +155,7 @@ extension CalendarModel {
 extension EventModel {
     init?(from event: EKEvent) {
         guard let calendar = event.calendar else { return nil }
-        
+
         self.init(
             id: event.calendarItemIdentifier,
             start: event.startDate,
@@ -173,13 +173,13 @@ extension EventModel {
             priority: nil
         )
     }
-    
+
     init?(from reminder: EKReminder) {
         guard let calendar = reminder.calendar,
               let dueDateComponents = reminder.dueDateComponents,
               let date = Calendar.current.date(from: dueDateComponents)
         else { return nil }
-        
+
         self.init(
             id: reminder.calendarItemIdentifier,
             start: date,
@@ -248,11 +248,11 @@ extension Participant {
 extension Priority {
     init?(from p: Int) {
         switch p {
-        case 1...4:
+        case 1 ... 4:
             self = .high
         case 5:
             self = .medium
-        case 6...9:
+        case 6 ... 9:
             self = .low
         default:
             return nil
@@ -271,7 +271,7 @@ private extension EKCalendar {
             return source.title
         }
     }
-    
+
     var isDelegate: Bool {
         if #available(macOS 13.0, *) {
             return source.isDelegate
@@ -285,7 +285,7 @@ private extension EKEvent {
     var currentUser: EKParticipant? {
         attendees?.first(where: \.isCurrentUser)
     }
-    
+
     var shouldBeAllDay: Bool {
         guard !isAllDay else { return true }
         let calendar = Calendar.current

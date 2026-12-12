@@ -6,11 +6,10 @@ import SwiftUI
 
 /// A view model that manages and monitors the battery status of the device
 class BatteryStatusViewModel: ObservableObject {
-
     private var wasCharging: Bool = false
     private var powerSourceChangedCallback: IOPowerSourceCallbackType?
     private var runLoopSource: Unmanaged<CFRunLoopSource>?
-    var animations: BoringAnimations = BoringAnimations()
+    var animations: BoringAnimations = .init()
 
     @ObservedObject var coordinator = BoringViewCoordinator.shared
 
@@ -53,7 +52,7 @@ class BatteryStatusViewModel: ObservableObject {
     /// - Parameter event: The battery event to handle
     private func handleBatteryEvent(_ event: BatteryActivityManager.BatteryEvent) {
         switch event {
-        case .powerSourceChanged(let isPluggedIn):
+        case let .powerSourceChanged(isPluggedIn):
             print("🔌 Power source: \(isPluggedIn ? "Connected" : "Disconnected")")
             withAnimation {
                 self.isPluggedIn = isPluggedIn
@@ -61,46 +60,46 @@ class BatteryStatusViewModel: ObservableObject {
                 self.notifyImportanChangeStatus()
             }
 
-        case .batteryLevelChanged(let level):
+        case let .batteryLevelChanged(level):
             print("🔋 Battery level: \(Int(level))%")
             withAnimation {
                 self.levelBattery = level
             }
 
-        case .lowPowerModeChanged(let isEnabled):
+        case let .lowPowerModeChanged(isEnabled):
             print("⚡ Low power mode: \(isEnabled ? "Enabled" : "Disabled")")
-            self.notifyImportanChangeStatus()
+            notifyImportanChangeStatus()
             withAnimation {
                 self.isInLowPowerMode = isEnabled
                 self.statusText = "Low Power: \(self.isInLowPowerMode ? "On" : "Off")"
             }
 
-        case .isChargingChanged(let isCharging):
+        case let .isChargingChanged(isCharging):
             print("🔌 Charging: \(isCharging ? "Yes" : "No")")
-            print("maxCapacity: \(self.maxCapacity)")
-            print("levelBattery: \(self.levelBattery)")
-            self.notifyImportanChangeStatus()
+            print("maxCapacity: \(maxCapacity)")
+            print("levelBattery: \(levelBattery)")
+            notifyImportanChangeStatus()
             withAnimation {
                 self.isCharging = isCharging
                 self.statusText =
                     isCharging
-                    ? "Charging battery"
-                    : (self.levelBattery < self.maxCapacity ? "Not charging" : "Full charge")
+                        ? "Charging battery"
+                        : (self.levelBattery < self.maxCapacity ? "Not charging" : "Full charge")
             }
 
-        case .timeToFullChargeChanged(let time):
+        case let .timeToFullChargeChanged(time):
             print("🕒 Time to full charge: \(time) minutes")
             withAnimation {
                 self.timeToFullCharge = time
             }
 
-        case .maxCapacityChanged(let capacity):
+        case let .maxCapacityChanged(capacity):
             print("🔋 Max capacity: \(capacity)")
             withAnimation {
                 self.maxCapacity = capacity
             }
 
-        case .error(let description):
+        case let .error(description):
             print("⚠️ Error: \(description)")
         }
     }
@@ -134,5 +133,4 @@ class BatteryStatusViewModel: ObservableObject {
             managerBattery.removeObserver(byId: managerBatteryId)
         }
     }
-
 }

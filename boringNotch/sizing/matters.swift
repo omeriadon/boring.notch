@@ -1,5 +1,5 @@
 //
-//  sizeMatters.swift
+//  matters.swift
 //  boringNotch
 //
 //  Created by Harsh Vardhan  Goswami  on 05/08/24.
@@ -26,11 +26,11 @@ func getScreenFrame(_ screen: String? = nil) -> CGRect? {
     if let customScreen = screen {
         selectedScreen = NSScreen.screens.first(where: { $0.localizedName == customScreen })
     }
-    
+
     if let screen = selectedScreen {
         return screen.frame
     }
-    
+
     return nil
 }
 

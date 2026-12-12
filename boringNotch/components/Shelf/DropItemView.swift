@@ -1,5 +1,5 @@
 //
-//  TrayDrop+DropItemView.swift
+//  DropItemView.swift
 //  NotchDrop
 //
 //  Created by 秋星桥 on 2024/7/8.
@@ -28,7 +28,7 @@ struct DropItemView: View {
                             .aspectRatio(contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
-                
+
                 Text(item.fileName)
                     .multilineTextAlignment(.center)
                     .font(.footnote)
@@ -41,7 +41,7 @@ struct DropItemView: View {
                 handleOnDrag(for: item)
             }
             .frame(width: 64, height: 64)
-            
+
             if hover {
                 Circle()
                     .fill(.white)
@@ -70,10 +70,10 @@ struct DropItemView: View {
         guard let itemProvider = NSItemProvider(contentsOf: item.storageURL) else {
             return NSItemProvider()
         }
-        
+
         let nameWithoutExtension = (item.fileName as NSString).deletingPathExtension
         itemProvider.suggestedName = nameWithoutExtension
-        
+
         return itemProvider
     }
 }

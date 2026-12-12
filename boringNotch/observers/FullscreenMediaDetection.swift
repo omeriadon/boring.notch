@@ -17,7 +17,7 @@ class FullscreenMediaDetector: ObservableObject {
     private var notificationTask: Task<Void, Never>?
 
     private init() {
-        self.detector = MacroVisionKit.shared
+        detector = MacroVisionKit.shared
         detector.configuration.includeSystemApps = true
         setupNotificationObservers()
         updateFullScreenStatus()
@@ -30,19 +30,19 @@ class FullscreenMediaDetector: ObservableObject {
                     let activeSpaceNotifications = NSWorkspace.shared.notificationCenter.notifications(
                         named: NSWorkspace.activeSpaceDidChangeNotification
                     )
-                    
+
                     for await _ in activeSpaceNotifications {
                         await self?.handleChange()
                     }
                 }
-                
+
                 group.addTask {
                     let screenParameterNotifications = NSWorkspace.shared.notificationCenter.notifications(
-                        named:  NSApplication.didChangeScreenParametersNotification
+                        named: NSApplication.didChangeScreenParametersNotification
                     )
-                    
+
                     for await _ in screenParameterNotifications {
-                        await  self?.handleChange()
+                        await self?.handleChange()
                     }
                 }
             }
@@ -51,7 +51,7 @@ class FullscreenMediaDetector: ObservableObject {
 
     private func handleChange() async {
         try? await Task.sleep(for: .milliseconds(500))
-        self.updateFullScreenStatus()
+        updateFullScreenStatus()
     }
 
     private func updateFullScreenStatus() {
@@ -62,7 +62,6 @@ class FullscreenMediaDetector: ObservableObject {
             }
             return
         }
-        
 
         let apps = detector.detectFullscreenApps(debug: false)
         let names = NSScreen.screens.map { $0.localizedName }

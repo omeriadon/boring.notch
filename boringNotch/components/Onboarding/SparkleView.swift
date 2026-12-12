@@ -5,28 +5,29 @@
 //  Created by Richard Kunkli on 2024. 09. 26..
 //
 
-import SwiftUI
 import AppKit
+import SwiftUI
 
 class SparkleNSView: NSView {
     private var emitterLayer: CAEmitterLayer?
-    
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        self.wantsLayer = true
+        wantsLayer = true
         setupEmitterLayer()
     }
-    
-    required init?(coder: NSCoder) {
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
+
     private func setupEmitterLayer() {
         let emitterLayer = CAEmitterLayer()
         emitterLayer.emitterShape = .rectangle
         emitterLayer.emitterMode = .surface
         emitterLayer.renderMode = .oldestFirst
-        
+
         let cell = CAEmitterCell()
         cell.contents = NSImage(named: "sparkle")?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         cell.birthRate = 50
@@ -38,29 +39,29 @@ class SparkleNSView: NSView {
         cell.scaleRange = 0.1
         cell.alphaSpeed = -0.5
         cell.yAcceleration = 10 // Add a slight downward motion
-        
+
         emitterLayer.emitterCells = [cell]
-        
-        self.layer?.addSublayer(emitterLayer)
+
+        layer?.addSublayer(emitterLayer)
         self.emitterLayer = emitterLayer
-        
+
         updateEmitterForCurrentBounds()
     }
-    
+
     private func updateEmitterForCurrentBounds() {
-        guard let emitterLayer = self.emitterLayer else { return }
-        
-        emitterLayer.frame = self.bounds
-        emitterLayer.emitterSize = self.bounds.size
+        guard let emitterLayer = emitterLayer else { return }
+
+        emitterLayer.frame = bounds
+        emitterLayer.emitterSize = bounds.size
         emitterLayer.emitterPosition = CGPoint(x: bounds.width / 2, y: bounds.height / 2)
-        
+
         // Adjust birth rate based on view size
         let area = bounds.width * bounds.height
         let baseBirthRate: Float = 50
         let adjustedBirthRate = 20 // Assuming 200x200 as base size
         emitterLayer.emitterCells?.first?.birthRate = Float(adjustedBirthRate)
     }
-    
+
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         updateEmitterForCurrentBounds()
@@ -68,9 +69,9 @@ class SparkleNSView: NSView {
 }
 
 struct SparkleView: NSViewRepresentable {
-    func makeNSView(context: Context) -> SparkleNSView {
+    func makeNSView(context _: Context) -> SparkleNSView {
         return SparkleNSView()
     }
-    
-    func updateNSView(_ nsView: SparkleNSView, context: Context) {}
+
+    func updateNSView(_: SparkleNSView, context _: Context) {}
 }

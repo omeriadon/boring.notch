@@ -9,7 +9,6 @@ import Foundation
 
 @MainActor
 final class MediaChecker: Sendable {
-
     enum MediaCheckerError: Error {
         case missingResources
         case processExecutionFailed

@@ -5,15 +5,14 @@
 //  Created by Alexander on 2025-06-23.
 //
 
-import SwiftUI
 import Defaults
-
+import SwiftUI
 
 struct MusicControllerSelectionView: View {
     let onContinue: () -> Void
 
     @Default(.mediaController) var mediaController
-    
+
     private var availableMediaControllers: [MediaControllerType] {
         if MusicManager.shared.isNowPlayingDeprecated {
             return MediaControllerType.allCases.filter { $0 != .nowPlaying }
@@ -21,9 +20,9 @@ struct MusicControllerSelectionView: View {
             return MediaControllerType.allCases
         }
     }
-    
+
     @State private var selectedMediaController: MediaControllerType = Defaults[.mediaController]
-    
+
     var body: some View {
         VStack(spacing: 20) {
             Text("Choose a Music Source")
@@ -62,9 +61,9 @@ struct MusicControllerSelectionView: View {
                 )
                 onContinue()
             })
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .padding(.bottom, 24)
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
@@ -93,14 +92,14 @@ struct ControllerOptionView: View {
                 Text(controller.description)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
-                
+
                 if controller == .youtubeMusic, let url = URL(string: "https://github.com/th-ch/youtube-music") {
                     Link("View on GitHub: th-ch/youtube-music", destination: url)
                         .font(.subheadline)
                         .padding(.top, 2)
                 }
             }
-            
+
             Spacer()
         }
         .padding()
@@ -115,7 +114,6 @@ struct ControllerOptionView: View {
         .contentShape(Rectangle())
     }
 }
-
 
 extension MediaControllerType {
     var description: String {

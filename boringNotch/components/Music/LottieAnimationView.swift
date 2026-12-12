@@ -5,10 +5,10 @@
 //  Created by Richard Kunkli on 2024. 10. 29..
 //
 
-import SwiftUI
+import Defaults
 import Lottie
 import LottieUI
-import Defaults
+import SwiftUI
 
 struct LottieAnimationView: View {
     let state1 = LUStateData(type: .loadedFrom(URL(string: "https://assets9.lottiefiles.com/packages/lf20_mniampqn.json")!), speed: 1.0, loopMode: .loop)

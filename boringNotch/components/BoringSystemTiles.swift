@@ -5,9 +5,9 @@
 //  Created by Harsh Vardhan  Goswami  on 16/08/24.
 //
 
+import Defaults
 import Foundation
 import SwiftUI
-import Defaults
 
 struct SystemItemButton: View {
     @EnvironmentObject var vm: BoringViewModel

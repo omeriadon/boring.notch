@@ -5,8 +5,8 @@
 //  Created by Alexander on 2025-06-23.
 //
 
-import SwiftUI
 import AVFoundation
+import SwiftUI
 
 enum OnboardingStep {
     case welcome
@@ -65,42 +65,42 @@ struct OnboardingView: View {
                     privacyNote: "Your calendar data is only used to show your events and is never shared.",
                     onAllow: {
                         Task {
-                                await requestCalendarPermission()
-                                withAnimation(.easeInOut(duration: 0.6)) {
-                                    step = .remindersPermission
-                                }
-                        }
-                    },
-                    onSkip: {
+                            await requestCalendarPermission()
                             withAnimation(.easeInOut(duration: 0.6)) {
                                 step = .remindersPermission
                             }
+                        }
+                    },
+                    onSkip: {
+                        withAnimation(.easeInOut(duration: 0.6)) {
+                            step = .remindersPermission
+                        }
                     }
                 )
                 .transition(.opacity)
 
-                case .remindersPermission:
-                    PermissionRequestView(
-                        icon: Image(systemName: "checklist"),
-                        title: "Enable Reminders Access",
-                        description: "Boring Notch can show your scheduled reminders alongside your calendar events. Access to Reminders is needed to display your reminders.",
-                        privacyNote: "Your reminders data is only used to show your reminders and is never shared.",
-                        onAllow: {
-                            Task {
-                                await requestRemindersPermission()
-                                withAnimation(.easeInOut(duration: 0.6)) {
-                                    step = .musicPermission
-                                }
-                            }
-                        },
-                        onSkip: {
+            case .remindersPermission:
+                PermissionRequestView(
+                    icon: Image(systemName: "checklist"),
+                    title: "Enable Reminders Access",
+                    description: "Boring Notch can show your scheduled reminders alongside your calendar events. Access to Reminders is needed to display your reminders.",
+                    privacyNote: "Your reminders data is only used to show your reminders and is never shared.",
+                    onAllow: {
+                        Task {
+                            await requestRemindersPermission()
                             withAnimation(.easeInOut(duration: 0.6)) {
                                 step = .musicPermission
                             }
                         }
-                    )
-                    .transition(.opacity)
-                
+                    },
+                    onSkip: {
+                        withAnimation(.easeInOut(duration: 0.6)) {
+                            step = .musicPermission
+                        }
+                    }
+                )
+                .transition(.opacity)
+
             case .musicPermission:
                 MusicControllerSelectionView(
                     onContinue: {

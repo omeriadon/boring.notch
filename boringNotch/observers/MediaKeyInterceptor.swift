@@ -4,8 +4,8 @@
 //
 //  Created by JeanLouis on 21/08/2025.
 
-import Foundation
 import AppKit
+import Foundation
 import os.log
 
 private let kSystemDefinedEventType = CGEventType(rawValue: 14)!
@@ -13,8 +13,8 @@ private let kSystemDefinedEventType = CGEventType(rawValue: 14)!
 final class MediaKeyInterceptor {
     static let shared = MediaKeyInterceptor()
 
-    private var eventTap: CFMachPort? = nil
-    private var runLoopSource: CFRunLoopSource? = nil
+    private var eventTap: CFMachPort?
+    private var runLoopSource: CFRunLoopSource?
     private let brightnessStep: Float = 1.0 / 16.0
 
     private init() {}
@@ -28,7 +28,7 @@ final class MediaKeyInterceptor {
         guard isAccessibilityAuthorized() else {
             showAccessibilityAlert()
             let options: CFDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-             _ = AXIsProcessTrustedWithOptions(options) 
+            _ = AXIsProcessTrustedWithOptions(options)
             return
         }
 
@@ -38,7 +38,7 @@ final class MediaKeyInterceptor {
             place: .headInsertEventTap,
             options: .defaultTap,
             eventsOfInterest: CGEventMask(mask),
-            callback: { _, type, cgEvent, userInfo in
+            callback: { _, _, cgEvent, userInfo in
                 guard let userInfo else { return Unmanaged.passRetained(cgEvent) }
                 let interceptor = Unmanaged<MediaKeyInterceptor>.fromOpaque(userInfo).takeUnretainedValue()
                 return interceptor.handleSystemDefined(event: cgEvent)
@@ -59,7 +59,6 @@ final class MediaKeyInterceptor {
         eventTap = nil
     }
 
-
     private func handleSystemDefined(event cgEvent: CGEvent) -> Unmanaged<CGEvent>? {
         guard let nsEvent = NSEvent(cgEvent: cgEvent), nsEvent.type == .systemDefined, nsEvent.subtype.rawValue == 8 else {
             return Unmanaged.passRetained(cgEvent)
@@ -73,34 +72,33 @@ final class MediaKeyInterceptor {
         let isPress = (stateByte == 0xA)
         let isRepeat = (stateByte == 0xB)
 
-        guard (isPress || isRepeat) else { return Unmanaged.passRetained(cgEvent) }
-            enum NXKeyType: Int { case soundUp = 0, soundDown = 1, brightnessUp = 2, brightnessDown = 3, mute = 7 }
+        guard isPress || isRepeat else { return Unmanaged.passRetained(cgEvent) }
+        enum NXKeyType: Int { case soundUp = 0, soundDown = 1, brightnessUp = 2, brightnessDown = 3, mute = 7 }
 
         guard let nx = NXKeyType(rawValue: keyCode) else {
-                return Unmanaged.passRetained(cgEvent)
+            return Unmanaged.passRetained(cgEvent)
+        }
+        // Return nil to avoid apple native animation
+        switch nx {
+        case .soundUp:
+            VolumeManager.shared.increase()
+            return nil
+        case .soundDown:
+            VolumeManager.shared.decrease()
+            return nil
+        case .mute:
+            if isPress {
+                VolumeManager.shared.toggleMuteAction()
             }
-        // Return nil to avoid apple native animation 
-            switch nx {
-            case .soundUp:
-                VolumeManager.shared.increase()
-                return nil
-            case .soundDown:
-                VolumeManager.shared.decrease()
-                return nil
-            case .mute:
-                if isPress { 
-                    VolumeManager.shared.toggleMuteAction()
-                }
-                return nil
-            case .brightnessUp:
-                BrightnessManager.shared.setRelative(delta: brightnessStep)
-                return nil
-            case .brightnessDown:
-                BrightnessManager.shared.setRelative(delta: -brightnessStep)
-                return nil
-            }
+            return nil
+        case .brightnessUp:
+            BrightnessManager.shared.setRelative(delta: brightnessStep)
+            return nil
+        case .brightnessDown:
+            BrightnessManager.shared.setRelative(delta: -brightnessStep)
+            return nil
+        }
     }
-
 
     func showAccessibilityAlert() {
         let title = "Accessibility Permission Required"
@@ -129,7 +127,7 @@ final class MediaKeyInterceptor {
                 string: fullText,
                 attributes: [
                     .font: baseFont,
-                    .paragraphStyle: paragraph
+                    .paragraphStyle: paragraph,
                 ]
             )
 

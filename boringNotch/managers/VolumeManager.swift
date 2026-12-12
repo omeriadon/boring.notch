@@ -20,13 +20,13 @@ final class VolumeManager: NSObject, ObservableObject {
     let visibleDuration: TimeInterval = 1.2
 
     private var didInitialFetch = false
-    // Step (HUD Apple is using 1/32) 
+    // Step (HUD Apple is using 1/32)
     private let step: Float32 = 1.0 / 32.0
     // Fallback software if hardware mute is not supported
     private var previousVolumeBeforeMute: Float32 = 0.2
     private var softwareMuted: Bool = false
 
-    private override init() {
+    override private init() {
         super.init()
         setupAudioListener()
         fetchCurrentVolume()
@@ -35,21 +35,22 @@ final class VolumeManager: NSObject, ObservableObject {
     var shouldShowOverlay: Bool { Date().timeIntervalSince(lastChangeAt) < visibleDuration }
 
     // MARK: - Public Control API
+
     func increase() {
         adjustRelative(delta: step)
-        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(self.rawVolume))
+        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(rawVolume))
     }
 
     func decrease() {
         adjustRelative(delta: -step)
-        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(self.rawVolume))
+        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(rawVolume))
     }
 
     func toggleMuteAction() {
         toggleMuteInternal()
-        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(isMuted ? self.rawVolume : 0))
+        BoringViewCoordinator.shared.toggleSneakPeek(status: true, type: .volume, value: CGFloat(isMuted ? rawVolume : 0))
     }
-    
+
     func refresh() { fetchCurrentVolume() }
 
     func adjustRelative(delta: Float32) {
@@ -59,11 +60,12 @@ final class VolumeManager: NSObject, ObservableObject {
             return
         }
         let target = max(0, min(1, current + delta))
-        writeVolumeInternal(target)  
+        writeVolumeInternal(target)
         publish(volume: target, muted: isMutedInternal(), touchDate: true)
     }
 
     // MARK: - CoreAudio Helpers
+
     private func systemOutputDeviceID() -> AudioObjectID {
         var defaultDeviceID = kAudioObjectUnknown
         var propertyAddress = AudioObjectPropertyAddress(
@@ -97,14 +99,13 @@ final class VolumeManager: NSObject, ObservableObject {
         if !volumes.isEmpty {
             let avg = max(0, min(1, volumes.reduce(0, +) / Float32(volumes.count)))
             DispatchQueue.main.async {
-                if self.rawVolume != avg {  
+                if self.rawVolume != avg {
                     if self.didInitialFetch {
                         self.lastChangeAt = Date()
                     }
                 }
                 self.rawVolume = avg
                 self.didInitialFetch = true
-
             }
         }
 
@@ -116,12 +117,11 @@ final class VolumeManager: NSObject, ObservableObject {
         if AudioObjectHasProperty(deviceID, &muteAddr) {
             var sizeNeeded: UInt32 = 0
             if AudioObjectGetPropertyDataSize(deviceID, &muteAddr, 0, nil, &sizeNeeded) == noErr,
-                sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
+               sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
             {
                 var muted: UInt32 = 0
                 var mSize = sizeNeeded
-                if AudioObjectGetPropertyData(deviceID, &muteAddr, 0, nil, &mSize, &muted) == noErr
-                {
+                if AudioObjectGetPropertyData(deviceID, &muteAddr, 0, nil, &mSize, &muted) == noErr {
                     let newMuted = muted != 0
                     DispatchQueue.main.async {
                         if self.isMuted != newMuted { self.lastChangeAt = Date() }
@@ -202,12 +202,12 @@ final class VolumeManager: NSObject, ObservableObject {
 
         var written = false
         if writeValidatedScalar(
-            deviceID: deviceID, element: kAudioObjectPropertyElementMain, value: newVal)
-        {
+            deviceID: deviceID, element: kAudioObjectPropertyElementMain, value: newVal
+        ) {
             written = true
         } else {
             var any = false
-            for el in [UInt32](1...4) {
+            for el in [UInt32](1 ... 4) {
                 if writeValidatedScalar(deviceID: deviceID, element: el, value: newVal) {
                     any = true
                 }
@@ -230,7 +230,7 @@ final class VolumeManager: NSObject, ObservableObject {
         guard AudioObjectHasProperty(deviceID, &muteAddr) else { return softwareMuted }
         var sizeNeeded: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(deviceID, &muteAddr, 0, nil, &sizeNeeded) == noErr,
-            sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
+              sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
         else { return softwareMuted }
         var muted: UInt32 = 0
         var size = sizeNeeded
@@ -258,7 +258,7 @@ final class VolumeManager: NSObject, ObservableObject {
         }
         var sizeNeeded: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(deviceID, &muteAddr, 0, nil, &sizeNeeded) == noErr,
-            sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
+              sizeNeeded == UInt32(MemoryLayout<UInt32>.size)
         else {
             let currentVol = readVolumeInternal() ?? rawVolume
             performSoftwareMuteToggle(currentVolume: currentVol)
@@ -300,7 +300,7 @@ final class VolumeManager: NSObject, ObservableObject {
         guard AudioObjectHasProperty(deviceID, &addr) else { return nil }
         var sizeNeeded: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(deviceID, &addr, 0, nil, &sizeNeeded) == noErr,
-            sizeNeeded == UInt32(MemoryLayout<Float32>.size)
+              sizeNeeded == UInt32(MemoryLayout<Float32>.size)
         else { return nil }
         var vol = Float32(0)
         var size = sizeNeeded
@@ -319,7 +319,7 @@ final class VolumeManager: NSObject, ObservableObject {
         guard AudioObjectHasProperty(deviceID, &addr) else { return false }
         var sizeNeeded: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(deviceID, &addr, 0, nil, &sizeNeeded) == noErr,
-            sizeNeeded == UInt32(MemoryLayout<Float32>.size)
+              sizeNeeded == UInt32(MemoryLayout<Float32>.size)
         else { return false }
         var val = value
         return AudioObjectSetPropertyData(deviceID, &addr, 0, nil, sizeNeeded, &val) == noErr
@@ -334,8 +334,6 @@ final class VolumeManager: NSObject, ObservableObject {
     }
 }
 
-extension Array where Element == Float32 {
-    fileprivate var average: Float32? { isEmpty ? nil : reduce(0, +) / Float32(count) }
+private extension Array where Element == Float32 {
+    var average: Float32? { isEmpty ? nil : reduce(0, +) / Float32(count) }
 }
-
-

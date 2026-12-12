@@ -65,14 +65,14 @@ struct AlbumArtView: View {
             Button {
                 musicManager.openMusicApp()
             } label: {
-                ZStack(alignment:.bottomTrailing) {
+                ZStack(alignment: .bottomTrailing) {
                     albumArtImage
                     appIconOverlay
                 }
             }
             .buttonStyle(PlainButtonStyle())
             .scaleEffect(musicManager.isPlaying ? 1 : 0.85)
-            
+
             albumArtDarkOverlay
         }
     }
@@ -84,7 +84,6 @@ struct AlbumArtView: View {
             .opacity(musicManager.isPlaying ? 0 : 0.8)
             .blur(radius: 50)
     }
-                
 
     private var albumArtImage: some View {
         Color.clear
@@ -151,14 +150,15 @@ struct MusicControlsView: View {
         VStack(alignment: .leading, spacing: 0) {
             MarqueeText(
                 $musicManager.songTitle, font: .headline, nsFont: .headline, textColor: .white,
-                frameWidth: width)
+                frameWidth: width
+            )
             MarqueeText(
                 $musicManager.artistName,
                 font: .headline,
                 nsFont: .headline,
                 textColor: Defaults[.playerColorTinting]
                     ? Color(nsColor: musicManager.avgColor)
-                        .ensureMinimumBrightness(factor: 0.6) : .gray,
+                    .ensureMinimumBrightness(factor: 0.6) : .gray,
                 frameWidth: width
             )
             .fontWeight(.medium)
@@ -257,7 +257,7 @@ struct NotchHomeView: View {
     private var shouldShowCamera: Bool {
         Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
     }
-    
+
     private var showShuffleAndRepeat: Bool {
         !(shouldShowCamera && Defaults[.showCalendar]) && Defaults[.showShuffleAndRepeat]
     }
@@ -318,7 +318,7 @@ struct MusicSliderView: View {
         VStack {
             CustomSlider(
                 value: $sliderValue,
-                range: 0...duration,
+                range: 0 ... duration,
                 color: Defaults[.sliderColor] == SliderColorEnum.albumArt
                     ? Color(
                         nsColor: color
@@ -338,7 +338,7 @@ struct MusicSliderView: View {
             .foregroundColor(
                 Defaults[.playerColorTinting]
                     ? Color(nsColor: color)
-                        .ensureMinimumBrightness(factor: 0.6) : .gray
+                    .ensureMinimumBrightness(factor: 0.6) : .gray
             )
             .font(.caption)
         }

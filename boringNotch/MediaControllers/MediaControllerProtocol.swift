@@ -5,9 +5,9 @@
 //  Created by Alexander on 2025-03-29.
 //
 
-import Foundation
 import AppKit
 import Combine
+import Foundation
 
 protocol MediaControllerProtocol: ObservableObject {
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> { get }
