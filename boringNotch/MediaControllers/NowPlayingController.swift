@@ -14,6 +14,7 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     func updatePlaybackInfo() async {}
 
     // MARK: - Properties
+
     @Published private(set) var playbackState: PlaybackState = .init(
         bundleIdentifier: "com.apple.Music"
     )
@@ -21,10 +22,12 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
     }
+
     private var lastMusicItem:
         (title: String, artist: String, album: String, duration: TimeInterval, artworkData: Data?)?
 
     // MARK: - Media Remote Functions
+
     private let mediaRemoteBundle: CFBundle
     private let MRMediaRemoteSendCommandFunction: @convention(c) (Int, AnyObject?) -> Void
     private let MRMediaRemoteSetElapsedTimeFunction: @convention(c) (Double) -> Void
@@ -36,43 +39,53 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     private var streamTask: Task<Void, Never>?
 
     // MARK: - Initialization
+
     init?() {
         guard
             let bundle = CFBundleCreate(
                 kCFAllocatorDefault,
-                NSURL(fileURLWithPath: "/System/Library/PrivateFrameworks/MediaRemote.framework")),
+                NSURL(fileURLWithPath: "/System/Library/PrivateFrameworks/MediaRemote.framework")
+            ),
             let MRMediaRemoteSendCommandPointer = CFBundleGetFunctionPointerForName(
-                bundle, "MRMediaRemoteSendCommand" as CFString),
+                bundle, "MRMediaRemoteSendCommand" as CFString
+            ),
             let MRMediaRemoteSetElapsedTimePointer = CFBundleGetFunctionPointerForName(
-                bundle, "MRMediaRemoteSetElapsedTime" as CFString),
+                bundle, "MRMediaRemoteSetElapsedTime" as CFString
+            ),
             let MRMediaRemoteSetShuffleModePointer = CFBundleGetFunctionPointerForName(
-                bundle, "MRMediaRemoteSetShuffleMode" as CFString),
+                bundle, "MRMediaRemoteSetShuffleMode" as CFString
+            ),
             let MRMediaRemoteSetRepeatModePointer = CFBundleGetFunctionPointerForName(
-                bundle, "MRMediaRemoteSetRepeatMode" as CFString)
-            
+                bundle, "MRMediaRemoteSetRepeatMode" as CFString
+            )
+
         else { return nil }
 
         mediaRemoteBundle = bundle
         MRMediaRemoteSendCommandFunction = unsafeBitCast(
-            MRMediaRemoteSendCommandPointer, to: (@convention(c) (Int, AnyObject?) -> Void).self)
+            MRMediaRemoteSendCommandPointer, to: (@convention(c) (Int, AnyObject?) -> Void).self
+        )
         MRMediaRemoteSetElapsedTimeFunction = unsafeBitCast(
-            MRMediaRemoteSetElapsedTimePointer, to: (@convention(c) (Double) -> Void).self)
+            MRMediaRemoteSetElapsedTimePointer, to: (@convention(c) (Double) -> Void).self
+        )
         MRMediaRemoteSetShuffleModeFunction = unsafeBitCast(
-            MRMediaRemoteSetShuffleModePointer, to: (@convention(c) (Int) -> Void).self)
+            MRMediaRemoteSetShuffleModePointer, to: (@convention(c) (Int) -> Void).self
+        )
         MRMediaRemoteSetRepeatModeFunction = unsafeBitCast(
-            MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self)
+            MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self
+        )
 
         Task { await setupNowPlayingObserver() }
     }
 
     deinit {
         streamTask?.cancel()
-        
+
         if let pipeHandler = self.pipeHandler {
             Task { await pipeHandler.close()
             }
         }
-        
+
         if let process = self.process {
             if process.isRunning {
                 process.terminate()
@@ -85,6 +98,7 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     }
 
     // MARK: - Protocol Implementation
+
     func play() async {
         MRMediaRemoteSendCommandFunction(0, nil)
     }
@@ -112,21 +126,22 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     func isActive() -> Bool {
         return true
     }
-    
+
     func toggleShuffle() async {
         // MRMediaRemoteSendCommandFunction(6, nil)
         MRMediaRemoteSetShuffleModeFunction(playbackState.isShuffled ? 3 : 1)
         playbackState.isShuffled.toggle()
     }
-    
+
     func toggleRepeat() async {
         // MRMediaRemoteSendCommandFunction(7, nil)
         let newRepeatMode = (playbackState.repeatMode == .off) ? 3 : (playbackState.repeatMode.rawValue - 1)
         playbackState.repeatMode = RepeatMode(rawValue: newRepeatMode) ?? .off
         MRMediaRemoteSetRepeatModeFunction(newRepeatMode)
     }
-    
+
     // MARK: - Setup Methods
+
     private func setupNowPlayingObserver() async {
         let process = Process()
         guard
@@ -136,13 +151,13 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
             assertionFailure("Could not find mediaremote-adapter.pl script or framework path")
             return
         }
-        
+
         process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
         process.arguments = [scriptURL.path, frameworkPath, "stream"]
-        
+
         let pipeHandler = JSONLinesPipeHandler()
         process.standardOutput = await pipeHandler.getPipe()
-        
+
         self.process = process
         self.pipeHandler = pipeHandler
 
@@ -157,40 +172,42 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     }
 
     // MARK: - Async Stream Processing
+
     private func processJSONStream() async {
-        guard let pipeHandler = self.pipeHandler else { return }
-        
+        guard let pipeHandler = pipeHandler else { return }
+
         await pipeHandler.readJSONLines(as: NowPlayingUpdate.self) { [weak self] update in
             await self?.handleAdapterUpdate(update)
         }
     }
 
     // MARK: - Update Methods
+
     private func handleAdapterUpdate(_ update: NowPlayingUpdate) async {
         let payload = update.payload
         let diff = update.diff ?? false
 
         var newPlaybackState = PlaybackState(bundleIdentifier: playbackState.bundleIdentifier)
-        
-        newPlaybackState.title = payload.title ?? (diff ? self.playbackState.title : "")
-        newPlaybackState.artist = payload.artist ?? (diff ? self.playbackState.artist : "")
-        newPlaybackState.album = payload.album ?? (diff ? self.playbackState.album : "")
-        newPlaybackState.duration = payload.duration ?? (diff ? self.playbackState.duration : 0)
-        newPlaybackState.currentTime = payload.elapsedTime ?? (diff ? self.playbackState.currentTime : 0)
-        
+
+        newPlaybackState.title = payload.title ?? (diff ? playbackState.title : "")
+        newPlaybackState.artist = payload.artist ?? (diff ? playbackState.artist : "")
+        newPlaybackState.album = payload.album ?? (diff ? playbackState.album : "")
+        newPlaybackState.duration = payload.duration ?? (diff ? playbackState.duration : 0)
+        newPlaybackState.currentTime = payload.elapsedTime ?? (diff ? playbackState.currentTime : 0)
+
         if let shuffleMode = payload.shuffleMode {
             newPlaybackState.isShuffled = shuffleMode != 1
         } else if !diff {
             newPlaybackState.isShuffled = false
         } else {
-            newPlaybackState.isShuffled = self.playbackState.isShuffled
+            newPlaybackState.isShuffled = playbackState.isShuffled
         }
         if let repeatModeValue = payload.repeatMode {
             newPlaybackState.repeatMode = RepeatMode(rawValue: repeatModeValue) ?? .off
         } else if !diff {
             newPlaybackState.repeatMode = .off
         } else {
-            newPlaybackState.repeatMode = self.playbackState.repeatMode
+            newPlaybackState.repeatMode = playbackState.repeatMode
         }
 
         if let artworkDataString = payload.artworkData {
@@ -202,23 +219,24 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         }
 
         if let dateString = payload.timestamp,
-           let date = ISO8601DateFormatter().date(from: dateString) {
+           let date = ISO8601DateFormatter().date(from: dateString)
+        {
             newPlaybackState.lastUpdated = date
         } else if !diff {
             newPlaybackState.lastUpdated = Date()
         } else {
-            newPlaybackState.lastUpdated = self.playbackState.lastUpdated
+            newPlaybackState.lastUpdated = playbackState.lastUpdated
         }
 
-        newPlaybackState.playbackRate = payload.playbackRate ?? (diff ? self.playbackState.playbackRate : 1.0)
-        newPlaybackState.isPlaying = payload.playing ?? (diff ? self.playbackState.isPlaying : false)
+        newPlaybackState.playbackRate = payload.playbackRate ?? (diff ? playbackState.playbackRate : 1.0)
+        newPlaybackState.isPlaying = payload.playing ?? (diff ? playbackState.isPlaying : false)
         newPlaybackState.bundleIdentifier = (
             payload.parentApplicationBundleIdentifier ??
-            payload.bundleIdentifier ??
-            (diff ? self.playbackState.bundleIdentifier : "")
+                payload.bundleIdentifier ??
+                (diff ? playbackState.bundleIdentifier : "")
         )
-        
-        self.playbackState = newPlaybackState
+
+        playbackState = newPlaybackState
     }
 }
 
@@ -247,38 +265,38 @@ actor JSONLinesPipeHandler {
     private let pipe: Pipe
     private let fileHandle: FileHandle
     private var buffer = ""
-    
+
     init() {
-        self.pipe = Pipe()
-        self.fileHandle = pipe.fileHandleForReading
+        pipe = Pipe()
+        fileHandle = pipe.fileHandleForReading
     }
-    
+
     func getPipe() -> Pipe {
         return pipe
     }
-    
+
     func readJSONLines<T: Decodable>(as type: T.Type, onLine: @escaping (T) async -> Void) async {
         do {
-            try await self.processLines(as: type) { decodedObject in
+            try await processLines(as: type) { decodedObject in
                 await onLine(decodedObject)
             }
         } catch {
             print("Error processing JSON stream: \(error)")
         }
     }
-    
+
     private func processLines<T: Decodable>(as type: T.Type, onLine: @escaping (T) async -> Void) async throws {
         while true {
             let data = try await readData()
             guard !data.isEmpty else { break }
-            
+
             if let chunk = String(data: data, encoding: .utf8) {
                 buffer.append(chunk)
-                
+
                 while let range = buffer.range(of: "\n") {
                     let line = String(buffer[..<range.lowerBound])
                     buffer = String(buffer[range.upperBound...])
-                    
+
                     if !line.isEmpty {
                         await processJSONLine(line, as: type, onLine: onLine)
                     }
@@ -286,8 +304,8 @@ actor JSONLinesPipeHandler {
             }
         }
     }
-    
-    private func processJSONLine<T: Decodable>(_ line: String, as type: T.Type, onLine: @escaping (T) async -> Void) async {
+
+    private func processJSONLine<T: Decodable>(_ line: String, as _: T.Type, onLine: @escaping (T) async -> Void) async {
         guard let data = line.data(using: .utf8) else {
             return
         }
@@ -298,10 +316,9 @@ actor JSONLinesPipeHandler {
             // Ignore lines that can't be decoded
         }
     }
-    
+
     private func readData() async throws -> Data {
         return try await withCheckedThrowingContinuation { continuation in
-            
             fileHandle.readabilityHandler = { handle in
                 let data = handle.availableData
                 handle.readabilityHandler = nil
@@ -309,7 +326,7 @@ actor JSONLinesPipeHandler {
             }
         }
     }
-    
+
     func close() async {
         do {
             fileHandle.readabilityHandler = nil

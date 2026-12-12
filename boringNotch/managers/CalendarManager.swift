@@ -28,7 +28,7 @@ class CalendarManager: ObservableObject {
     private var eventStoreChangedObserver: NSObjectProtocol?
 
     private init() {
-        self.currentWeekStartDate = CalendarManager.startOfDay(Date())
+        currentWeekStartDate = CalendarManager.startOfDay(Date())
         setupEventStoreChangedObserver()
         Task {
             await reloadCalendarAndReminderLists()
@@ -56,9 +56,9 @@ class CalendarManager: ObservableObject {
     @MainActor
     func reloadCalendarAndReminderLists() async {
         let all = await calendarService.calendars()
-        self.eventCalendars = all.filter { !$0.isReminder }
-        self.reminderLists = all.filter { $0.isReminder }
-        self.allCalendars = all // for legacy compatibility, can be removed if not needed
+        eventCalendars = all.filter { !$0.isReminder }
+        reminderLists = all.filter { $0.isReminder }
+        allCalendars = all // for legacy compatibility, can be removed if not needed
         updateSelectedCalendars()
     }
 
@@ -72,16 +72,17 @@ class CalendarManager: ObservableObject {
         switch status {
         case .notDetermined:
             guard let granted = try? await calendarService.requestAccess(to: .event) else {
-                self.calendarAuthorizationStatus = .notDetermined
+                calendarAuthorizationStatus = .notDetermined
                 return
             }
-            self.calendarAuthorizationStatus = granted ? .fullAccess : .denied
+            calendarAuthorizationStatus = granted ? .fullAccess : .denied
             if granted {
                 await reloadCalendarAndReminderLists()
                 events = await calendarService.events(
                     from: currentWeekStartDate,
                     to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
-                    calendars: selectedCalendars.map { $0.id })
+                    calendars: selectedCalendars.map { $0.id }
+                )
             }
         case .restricted, .denied:
             NSLog("Calendar access denied or restricted")
@@ -91,14 +92,15 @@ class CalendarManager: ObservableObject {
             events = await calendarService.events(
                 from: currentWeekStartDate,
                 to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
-                calendars: selectedCalendars.map { $0.id })
+                calendars: selectedCalendars.map { $0.id }
+            )
         case .writeOnly:
             NSLog("Write only")
         @unknown default:
             print("Unknown authorization status")
         }
     }
-    
+
     func checkReminderAuthorization() async {
         let status = EKEventStore.authorizationStatus(for: .reminder)
         DispatchQueue.main.async {
@@ -109,10 +111,10 @@ class CalendarManager: ObservableObject {
         switch status {
         case .notDetermined:
             guard let granted = try? await calendarService.requestAccess(to: .reminder) else {
-                self.reminderAuthorizationStatus = .notDetermined
+                reminderAuthorizationStatus = .notDetermined
                 return
             }
-            self.reminderAuthorizationStatus = granted ? .fullAccess : .denied
+            reminderAuthorizationStatus = granted ? .fullAccess : .denied
             if granted {
                 await reloadCalendarAndReminderLists()
             }
@@ -127,7 +129,6 @@ class CalendarManager: ObservableObject {
             print("Unknown authorization status")
         }
     }
-        
 
     func updateSelectedCalendars() {
         selectedCalendars = allCalendars.filter { getCalendarSelected($0) }
@@ -137,7 +138,7 @@ class CalendarManager: ObservableObject {
         switch Defaults[.calendarSelectionState] {
         case .all:
             return true
-        case .selected(let identifiers):
+        case let .selected(identifiers):
             return identifiers.contains(calendar.id)
         }
     }
@@ -152,7 +153,7 @@ class CalendarManager: ObservableObject {
                 selectionState = .selected(identifiers)
             }
 
-        case .selected(var identifiers):
+        case var .selected(identifiers):
             if isSelected {
                 identifiers.insert(calendar.id)
             } else {
@@ -161,7 +162,7 @@ class CalendarManager: ObservableObject {
 
             selectionState =
                 identifiers.isEmpty
-                ? .all : identifiers.count == allCalendars.count ? .all : .selected(identifiers)  // if empty, select all
+                    ? .all : identifiers.count == allCalendars.count ? .all : .selected(identifiers) // if empty, select all
         }
 
         Defaults[.calendarSelectionState] = selectionState
@@ -185,15 +186,16 @@ class CalendarManager: ObservableObject {
             to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
             calendars: calendarIDs
         )
-        self.events = eventsResult
+        events = eventsResult
     }
-    
+
     func setReminderCompleted(reminderID: String, completed: Bool) async {
         await calendarService.setReminderCompleted(reminderID: reminderID, completed: completed)
         // Refresh events after updating
         events = await calendarService.events(
             from: currentWeekStartDate,
             to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
-            calendars: selectedCalendars.map { $0.id })
+            calendars: selectedCalendars.map { $0.id }
+        )
     }
 }

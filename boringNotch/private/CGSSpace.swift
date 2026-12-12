@@ -18,32 +18,32 @@ public final class CGSSpace {
 
     public var windows: Set<NSWindow> = [] {
         didSet {
-            let remove = oldValue.subtracting(self.windows)
-            let add = self.windows.subtracting(oldValue)
+            let remove = oldValue.subtracting(windows)
+            let add = windows.subtracting(oldValue)
 
             CGSRemoveWindowsFromSpaces(_CGSDefaultConnection(),
                                        remove.map { $0.windowNumber } as NSArray,
-                                       [self.identifier])
+                                       [identifier])
             CGSAddWindowsToSpaces(_CGSDefaultConnection(),
                                   add.map { $0.windowNumber } as NSArray,
-                                  [self.identifier])
+                                  [identifier])
         }
     }
 
     /// Initialized `CGSSpace`s *MUST* be de-initialized upon app exit!
     public init(level: Int = 0) {
         let flag = 0x1 // this value MUST be 1, otherwise, Finder decides to draw desktop icons
-        self.identifier = CGSSpaceCreate(_CGSDefaultConnection(), flag, nil)
-        CGSSpaceSetAbsoluteLevel(_CGSDefaultConnection(), self.identifier, level)
-        CGSShowSpaces(_CGSDefaultConnection(), [self.identifier])
-        self.createdByInit = true // Mark as created by the first init
+        identifier = CGSSpaceCreate(_CGSDefaultConnection(), flag, nil)
+        CGSSpaceSetAbsoluteLevel(_CGSDefaultConnection(), identifier, level)
+        CGSShowSpaces(_CGSDefaultConnection(), [identifier])
+        createdByInit = true // Mark as created by the first init
     }
 
     public init(id: UInt64) {
         let flag = 0x1 // this value MUST be 1, otherwise, Finder decides to draw desktop icons
-        self.identifier = id
-        CGSShowSpaces(_CGSDefaultConnection(), [self.identifier])
-        self.createdByInit = false // Mark as created externally
+        identifier = id
+        CGSShowSpaces(_CGSDefaultConnection(), [identifier])
+        createdByInit = false // Mark as created externally
     }
 
     deinit {
@@ -56,21 +56,21 @@ public final class CGSSpace {
 }
 
 // CGSSpace stuff:
-fileprivate typealias CGSConnectionID = UInt
-fileprivate typealias CGSSpaceID = UInt64
+private typealias CGSConnectionID = UInt
+private typealias CGSSpaceID = UInt64
 @_silgen_name("_CGSDefaultConnection")
-fileprivate func _CGSDefaultConnection() -> CGSConnectionID
+private func _CGSDefaultConnection() -> CGSConnectionID
 @_silgen_name("CGSSpaceCreate")
-fileprivate func CGSSpaceCreate(_ cid: CGSConnectionID, _ unknown: Int, _ options: NSDictionary?) -> CGSSpaceID
+private func CGSSpaceCreate(_ cid: CGSConnectionID, _ unknown: Int, _ options: NSDictionary?) -> CGSSpaceID
 @_silgen_name("CGSSpaceDestroy")
-fileprivate func CGSSpaceDestroy(_ cid: CGSConnectionID, _ space: CGSSpaceID)
+private func CGSSpaceDestroy(_ cid: CGSConnectionID, _ space: CGSSpaceID)
 @_silgen_name("CGSSpaceSetAbsoluteLevel")
-fileprivate func CGSSpaceSetAbsoluteLevel(_ cid: CGSConnectionID, _ space: CGSSpaceID, _ level: Int)
+private func CGSSpaceSetAbsoluteLevel(_ cid: CGSConnectionID, _ space: CGSSpaceID, _ level: Int)
 @_silgen_name("CGSAddWindowsToSpaces")
-fileprivate func CGSAddWindowsToSpaces(_ cid: CGSConnectionID, _ windows: NSArray, _ spaces: NSArray)
+private func CGSAddWindowsToSpaces(_ cid: CGSConnectionID, _ windows: NSArray, _ spaces: NSArray)
 @_silgen_name("CGSRemoveWindowsFromSpaces")
-fileprivate func CGSRemoveWindowsFromSpaces(_ cid: CGSConnectionID, _ windows: NSArray, _ spaces: NSArray)
+private func CGSRemoveWindowsFromSpaces(_ cid: CGSConnectionID, _ windows: NSArray, _ spaces: NSArray)
 @_silgen_name("CGSHideSpaces")
-fileprivate func CGSHideSpaces(_ cid: CGSConnectionID, _ spaces: NSArray)
+private func CGSHideSpaces(_ cid: CGSConnectionID, _ spaces: NSArray)
 @_silgen_name("CGSShowSpaces")
-fileprivate func CGSShowSpaces(_ cid: CGSConnectionID, _ spaces: NSArray)
+private func CGSShowSpaces(_ cid: CGSConnectionID, _ spaces: NSArray)

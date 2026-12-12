@@ -45,7 +45,7 @@ struct BoringHeader: View {
                             vm.toggleCameraPreview()
                         }) {
                             Capsule()
-								.fill(.clear)
+                                .fill(.clear)
                                 .frame(width: 30, height: 30)
                                 .overlay {
                                     Image(systemName: "web.camera")

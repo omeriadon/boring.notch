@@ -40,7 +40,7 @@ struct NotchShelfView: View {
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(.white, .gray)
                         .imageScale(.large)
-                    
+
                     Text("Drop files here")
                         .foregroundStyle(.gray)
                         .font(.system(.title3, design: .rounded))
@@ -61,4 +61,3 @@ struct NotchShelfView: View {
         }
     }
 }
-

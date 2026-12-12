@@ -5,8 +5,8 @@
 //  Created by Harsh Vardhan  Goswami  on 04/08/24.
 //
 
-import Foundation
 import Defaults
+import Foundation
 
 public enum Style {
     case notch
@@ -69,6 +69,6 @@ enum SliderColorEnum: String, CaseIterable, Defaults.Serializable {
 }
 
 enum Background: String, CaseIterable, Defaults.Serializable {
-	case black = "Black"
-	case ultraThinMaterial = "Thin Material"
+    case black = "Black"
+    case ultraThinMaterial = "Thin Material"
 }

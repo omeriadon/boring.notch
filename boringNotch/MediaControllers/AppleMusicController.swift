@@ -5,24 +5,26 @@
 //  Created by Alexander on 2025-03-29.
 //
 
-import Foundation
 import Combine
+import Foundation
 import SwiftUI
 
 class AppleMusicController: MediaControllerProtocol {
     // MARK: - Properties
-    @Published private var playbackState: PlaybackState = PlaybackState(
+
+    @Published private var playbackState: PlaybackState = .init(
         bundleIdentifier: "com.apple.Music",
         playbackRate: 1
     )
-    
+
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
     }
-    
+
     private var notificationTask: Task<Void, Never>?
-    
+
     // MARK: - Initialization
+
     init() {
         setupPlaybackStateChangeObserver()
         Task {
@@ -31,79 +33,80 @@ class AppleMusicController: MediaControllerProtocol {
             }
         }
     }
-    
+
     private func setupPlaybackStateChangeObserver() {
         notificationTask = Task { @Sendable [weak self] in
             let notifications = DistributedNotificationCenter.default().notifications(
                 named: NSNotification.Name("com.apple.Music.playerInfo")
             )
-            
+
             for await _ in notifications {
                 await self?.updatePlaybackInfo()
             }
         }
     }
-    
+
     deinit {
         notificationTask?.cancel()
     }
-    
+
     // MARK: - Protocol Implementation
+
     func play() async {
         await executeCommand("play")
     }
-    
+
     func pause() async {
         await executeCommand("pause")
     }
-    
+
     func togglePlay() async {
         await executeCommand("playpause")
     }
-    
+
     func nextTrack() async {
         await executeCommand("next track")
     }
-    
+
     func previousTrack() async {
         await executeCommand("previous track")
     }
-    
+
     func seek(to time: Double) async {
         await executeCommand("set player position to \(time)")
         await updatePlaybackInfo()
     }
-    
+
     func toggleShuffle() async {
         await executeCommand("set shuffle enabled to not shuffle enabled")
         try? await Task.sleep(for: .milliseconds(150))
         await updatePlaybackInfo()
     }
-    
+
     func toggleRepeat() async {
         await executeCommand("""
-            if song repeat is off then
-                set song repeat to all
-            else if song repeat is all then
-                set song repeat to one
-            else
-                set song repeat to off
-            end if
-            """)
+        if song repeat is off then
+            set song repeat to all
+        else if song repeat is all then
+            set song repeat to one
+        else
+            set song repeat to off
+        end if
+        """)
         try? await Task.sleep(for: .milliseconds(150))
         await updatePlaybackInfo()
     }
-    
+
     func isActive() -> Bool {
         let runningApps = NSWorkspace.shared.runningApplications
         return runningApps.contains { $0.bundleIdentifier == "com.apple.Music" }
     }
-    
+
     func updatePlaybackInfo() async {
         guard let descriptor = try? await fetchPlaybackInfoAsync() else { return }
         guard descriptor.numberOfItems >= 8 else { return }
-        var updatedState = self.playbackState
-        
+        var updatedState = playbackState
+
         updatedState.isPlaying = descriptor.atIndex(1)?.booleanValue ?? false
         updatedState.title = descriptor.atIndex(2)?.stringValue ?? "Unknown"
         updatedState.artist = descriptor.atIndex(3)?.stringValue ?? "Unknown"
@@ -115,16 +118,16 @@ class AppleMusicController: MediaControllerProtocol {
         updatedState.repeatMode = RepeatMode(rawValue: Int(repeatModeValue)) ?? .off
         updatedState.artwork = descriptor.atIndex(9)?.data as Data?
         updatedState.lastUpdated = Date()
-        self.playbackState = updatedState
+        playbackState = updatedState
     }
-    
+
     // MARK: - Private Methods
-    
+
     private func executeCommand(_ command: String) async {
         let script = "tell application \"Music\" to \(command)"
         try? await AppleScriptHelper.executeVoid(script)
     }
-    
+
     private func fetchPlaybackInfoAsync() async throws -> NSAppleEventDescriptor? {
         let script = """
         tell application "Music"
@@ -157,7 +160,7 @@ class AppleMusicController: MediaControllerProtocol {
             end try
         end tell
         """
-        
+
         return try await AppleScriptHelper.execute(script)
     }
 }

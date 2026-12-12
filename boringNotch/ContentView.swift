@@ -20,7 +20,7 @@ struct ContentView: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
-	@ObservedObject var backgroundManager = BackgroundManager.shared
+    @ObservedObject var backgroundManager = BackgroundManager.shared
 
     @State private var isHovering: Bool = false
     @State private var hoverWorkItem: DispatchWorkItem?
@@ -42,18 +42,18 @@ struct ContentView: View {
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
 
-	var effectiveBackground: some View {
-		if Defaults[.backgroundIsBlack] {
-			return AnyView(Color.black)
-		} else {
-			return AnyView(
-				backgroundManager.background
-				.opacity(vm.notchState == .open ? 1 : 0)
-				.background(Color.black.opacity(vm.notchState == .open ? 0 : 1))
-				.animation(.easeInOut, value: vm.notchState)
-				)
-		}
-	}
+    var effectiveBackground: some View {
+        if Defaults[.backgroundIsBlack] {
+            return AnyView(Color.black)
+        } else {
+            return AnyView(
+                backgroundManager.background
+                    .opacity(vm.notchState == .open ? 1 : 0)
+                    .background(Color.black.opacity(vm.notchState == .open ? 0 : 1))
+                    .animation(.easeInOut, value: vm.notchState)
+            )
+        }
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -63,11 +63,11 @@ struct ContentView: View {
                     .horizontal,
                     vm.notchState == .open
                         ? Defaults[.cornerRadiusScaling]
-                            ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
+                        ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                 )
                 .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
-				.background(effectiveBackground)
+                .background(effectiveBackground)
                 .mask {
                     ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
                         ? NotchShape(
@@ -86,8 +86,8 @@ struct ContentView: View {
                     vm.notchState == .open && Defaults[.extendHoverArea]
                         ? 0
                         : (vm.effectiveClosedNotchHeight == 0)
-                            ? zeroHeightHoverPadding
-                            : 0
+                        ? zeroHeightHoverPadding
+                        : 0
                 )
 
             mainLayout
@@ -96,11 +96,11 @@ struct ContentView: View {
                     let notchStateAnimation = Animation.spring.speed(1.2)
                     return
                         view
-                        .animation(hoverAnimationAnimation, value: isHovering)
-                        .animation(notchStateAnimation, value: vm.notchState)
-                        .animation(.smooth, value: gestureProgress)
-                        .transition(
-                            .blurReplace.animation(.interactiveSpring(dampingFraction: 1.2)))
+                            .animation(hoverAnimationAnimation, value: isHovering)
+                            .animation(notchStateAnimation, value: vm.notchState)
+                            .animation(.smooth, value: gestureProgress)
+                            .transition(
+                                .blurReplace.animation(.interactiveSpring(dampingFraction: 1.2)))
                 }
                 .conditionalModifier(useModernCloseAnimation) { view in
                     let hoverAnimationAnimation = Animation.bouncy.speed(1.2)
@@ -202,7 +202,7 @@ struct ContentView: View {
         )
         .background(dragDetector)
         .environmentObject(vm)
-		.preferredColorScheme(.dark)
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder
@@ -220,14 +220,13 @@ struct ContentView: View {
                     if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {
-                                Text(batteryModel.statusText)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.white)
-                    HStack(spacing: 0) {
-
+                        Text(batteryModel.statusText)
+                            .font(.subheadline)
+                            .foregroundStyle(.white)
+                        HStack(spacing: 0) {
                             Rectangle()
-								.fill(Color.clear)
-								.frame(width: vm.closedNotchSize.width + 10)
+                                .fill(Color.clear)
+                                .frame(width: vm.closedNotchSize.width + 10)
 
                             HStack {
                                 BoringBatteryView(
@@ -242,57 +241,57 @@ struct ContentView: View {
                             .frame(width: 76, alignment: .trailing)
                         }
                         .frame(height: vm.effectiveClosedNotchHeight + (isHovering ? 8 : 0), alignment: .center)
-                      } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) {
-                          InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
-                              .transition(.opacity)
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
-                          MusicLiveActivity()
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
-                          BoringFaceAnimation().animation(.interactiveSpring, value: musicManager.isPlayerIdle)
-                      } else if vm.notchState == .open {
-                          BoringHeader()
-                              .frame(height: max(24, vm.effectiveClosedNotchHeight))
-                              .blur(radius: abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)
-                              .animation(.spring(response: 1, dampingFraction: 1, blendDuration: 0.8), value: vm.notchState)
-                       } else {
-						   Rectangle()
-							   .fill(Color.clear)
-							   .frame(
-								width: vm.closedNotchSize.width - 20,
-								height: vm.effectiveClosedNotchHeight
-							   )
-                       }
+                    } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) {
+                        InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
+                            .transition(.opacity)
+                    } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                        MusicLiveActivity()
+                    } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed {
+                        BoringFaceAnimation().animation(.interactiveSpring, value: musicManager.isPlayerIdle)
+                    } else if vm.notchState == .open {
+                        BoringHeader()
+                            .frame(height: max(24, vm.effectiveClosedNotchHeight))
+                            .blur(radius: abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)
+                            .animation(.spring(response: 1, dampingFraction: 1, blendDuration: 0.8), value: vm.notchState)
+                    } else {
+                        Rectangle()
+                            .fill(Color.clear)
+                            .frame(
+                                width: vm.closedNotchSize.width - 20,
+                                height: vm.effectiveClosedNotchHeight
+                            )
+                    }
 
-                      if coordinator.sneakPeek.show {
-                          if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] {
-                              SystemEventIndicatorModifier(eventType: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, sendEventBack: { _ in
-                                  //
-                              })
-                              .padding(.bottom, 10)
-                              .padding(.leading, 4)
-                              .padding(.trailing, 8)
-                          }
-                          // Old sneak peek music
-                          else if coordinator.sneakPeek.type == .music {
-                              if vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard {
-                                  HStack(alignment: .center) {
-                                      Image(systemName: "music.note")
-                                      GeometryReader { geo in
-                                          MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName),  textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, minDuration: 1, frameWidth: geo.size.width)
-                                      }
-                                  }
-                                  .foregroundStyle(.gray)
-                                  .padding(.bottom, 10)
-                              }
-                          }
-                      }
-                  }
-              }
-              .conditionalModifier((coordinator.sneakPeek.show && (coordinator.sneakPeek.type == .music) && vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard) || (coordinator.sneakPeek.show && (coordinator.sneakPeek.type != .music) && (vm.notchState == .closed))) { view in
-                  view
-                      .fixedSize()
-              }
-              .zIndex(2)
+                    if coordinator.sneakPeek.show {
+                        if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] {
+                            SystemEventIndicatorModifier(eventType: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, sendEventBack: { _ in
+                                //
+                            })
+                            .padding(.bottom, 10)
+                            .padding(.leading, 4)
+                            .padding(.trailing, 8)
+                        }
+                        // Old sneak peek music
+                        else if coordinator.sneakPeek.type == .music {
+                            if vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard {
+                                HStack(alignment: .center) {
+                                    Image(systemName: "music.note")
+                                    GeometryReader { geo in
+                                        MarqueeText(.constant(musicManager.songTitle + " - " + musicManager.artistName), textColor: Defaults[.playerColorTinting] ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.6) : .gray, minDuration: 1, frameWidth: geo.size.width)
+                                    }
+                                }
+                                .foregroundStyle(.gray)
+                                .padding(.bottom, 10)
+                            }
+                        }
+                    }
+                }
+            }
+            .conditionalModifier((coordinator.sneakPeek.show && (coordinator.sneakPeek.type == .music) && vm.notchState == .closed && !vm.hideOnClosed && Defaults[.sneakPeekStyles] == .standard) || (coordinator.sneakPeek.show && (coordinator.sneakPeek.type != .music) && (vm.notchState == .closed))) { view in
+                view
+                    .fixedSize()
+            }
+            .zIndex(2)
 
             ZStack {
                 if vm.notchState == .open {
@@ -319,21 +318,22 @@ struct ContentView: View {
                     .fill(.clear)
                     .frame(
                         width: max(0, vm.effectiveClosedNotchHeight - 12),
-                        height: max(0, vm.effectiveClosedNotchHeight - 12))
+                        height: max(0, vm.effectiveClosedNotchHeight - 12)
+                    )
                 Rectangle()
                     .fill(.black)
                     .frame(width: vm.closedNotchSize.width - 20)
                 MinimalFaceFeatures()
             }
         }
-		.frame(height: vm.effectiveClosedNotchHeight + (isHovering ? 8 : 0), alignment: .center)
+        .frame(height: vm.effectiveClosedNotchHeight + (isHovering ? 8 : 0), alignment: .center)
     }
 
     @ViewBuilder
     func MusicLiveActivity() -> some View {
         HStack {
             HStack {
-				Color.clear
+                Color.clear
                     .aspectRatio(1, contentMode: .fit)
                     .background(
                         Image(nsImage: musicManager.albumArt)
@@ -347,17 +347,18 @@ struct ContentView: View {
                     .matchedGeometryEffect(id: "albumArt", in: albumArtNamespace)
                     .frame(
                         width: max(0, vm.effectiveClosedNotchHeight - 12),
-                        height: max(0, vm.effectiveClosedNotchHeight - 12))
+                        height: max(0, vm.effectiveClosedNotchHeight - 12)
+                    )
             }
             .frame(
                 width: max(
-                    0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12) + gestureProgress / 2),
-                height: max(0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12)))
+                    0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12) + gestureProgress / 2
+                ),
+                height: max(0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12))
+            )
 
             Rectangle()
-				.fill(.clear)
-
-
+                .fill(.clear)
                 .overlay(
                     HStack(alignment: .top) {
                         if coordinator.expandingView.show
@@ -414,9 +415,11 @@ struct ContentView: View {
                             width: max(
                                 0,
                                 vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12)
-                                    + gestureProgress / 2),
+                                    + gestureProgress / 2
+                            ),
                             height: max(0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12)),
-                            alignment: .center)
+                            alignment: .center
+                        )
                 } else {
                     LottieAnimationView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -424,9 +427,11 @@ struct ContentView: View {
             }
             .frame(
                 width: max(
-                    0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12) + gestureProgress / 2),
+                    0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12) + gestureProgress / 2
+                ),
                 height: max(0, vm.effectiveClosedNotchHeight - (isHovering ? 0 : 12)),
-                alignment: .center)
+                alignment: .center
+            )
         }
         .frame(height: vm.effectiveClosedNotchHeight + (isHovering ? 8 : 0), alignment: .center)
     }
@@ -484,7 +489,7 @@ struct ContentView: View {
             }
 
             // Only provide haptic feedback if notch is closed
-            if vm.notchState == .closed && Defaults[.enableHaptics] {
+            if vm.notchState == .closed, Defaults[.enableHaptics] {
                 haptics.toggle()
             }
 
@@ -554,7 +559,7 @@ struct ContentView: View {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
-        if vm.notchState == .open && !vm.isHoveringCalendar {
+        if vm.notchState == .open, !vm.isHoveringCalendar {
             withAnimation(.smooth) {
                 gestureProgress = (translation / Defaults[.gestureSensitivity]) * -20
             }
@@ -600,7 +605,7 @@ struct FullScreenDropDelegate: DropDelegate {
 }
 
 #Preview {
-	let vm = BoringViewModel()
+    let vm = BoringViewModel()
     vm.open()
     return ContentView()
         .environmentObject(vm)

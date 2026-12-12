@@ -1,5 +1,5 @@
 //
-//  TrayDrop+DropItem.swift
+//  DropItem.swift
 //  TrayDrop
 //
 //  Created by 秋星桥 on 2024/7/8.
@@ -52,7 +52,7 @@ extension TrayDrop.DropItem {
         .init(data: workspacePreviewImageData) ?? .init()
     }
 
-    var shouldClean: Bool {  // TODO: In the future clean if old
+    var shouldClean: Bool { // TODO: In the future clean if old
         return false
     }
 }

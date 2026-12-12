@@ -1076,7 +1076,7 @@
 		};
 		1485442D2C8F049C00943381 /* XCRemoteSwiftPackageReference "TheBoringWorkerNotifier" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/TheBoredTeam/TheBoringWorkerNotifier.git";
+			repositoryURL = "https://github.com/Alexander5015/TheBoringWorkerNotifier.git";
 			requirement = {
 				branch = main;
 				kind = branch;

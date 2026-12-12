@@ -49,7 +49,6 @@ struct WelcomeView: View {
                             .padding(.bottom, 30)
                     }
 
-
                     Button {
                         onGetStarted?()
                     } label: {
@@ -61,7 +60,7 @@ struct WelcomeView: View {
                 }
                 .padding(.top)
             }
-            
+
             Image("theboringteam")
                 .resizable()
                 .aspectRatio(contentMode: .fit)

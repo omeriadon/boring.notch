@@ -9,12 +9,12 @@ import Cocoa
 
 class AirDrop: NSObject, NSSharingServiceDelegate {
     let files: [URL]
-    
+
     init(files: [URL]) {
         self.files = files
         super.init()
     }
-    
+
     func begin() {
         do {
             try sendEx(files)
@@ -22,7 +22,7 @@ class AirDrop: NSObject, NSSharingServiceDelegate {
             NSAlert.popError(error)
         }
     }
-    
+
     private func sendEx(_ files: [URL]) throws {
         guard let service = NSSharingService(named: .sendViaAirDrop) else {
             throw NSError(domain: "AirDrop", code: 1, userInfo: [

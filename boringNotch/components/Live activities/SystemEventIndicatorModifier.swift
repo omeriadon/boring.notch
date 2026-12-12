@@ -1,12 +1,12 @@
-    //
-    //  SystemEventIndicatorModifier.swift
-    //  boringNotch
-    //
-    //  Created by Richard Kunkli on 12/08/2024.
-    //
+//
+//  SystemEventIndicatorModifier.swift
+//  boringNotch
+//
+//  Created by Richard Kunkli on 12/08/2024.
+//
 
-import SwiftUI
 import Defaults
+import SwiftUI
 
 struct SystemEventIndicatorModifier: View {
     @EnvironmentObject var vm: BoringViewModel
@@ -19,46 +19,47 @@ struct SystemEventIndicatorModifier: View {
             }
         }
     }
+
     @Binding var icon: String
     let showSlider: Bool = false
     var sendEventBack: (CGFloat) -> Void
-    
+
     var body: some View {
         HStack(spacing: 14) {
-            switch (eventType) {
-                case .volume:
-                    if icon.isEmpty {
-                        Image(systemName: SpeakerSymbol(value))
-                            .contentTransition(.interpolate)
-                            .symbolVariant(value > 0 ? .none : .slash)
-                            .frame(width: 20, height: 15, alignment: .leading)
-                    } else {
-                        Image(systemName: icon)
-                            .contentTransition(.interpolate)
-                            .opacity(value.isZero ? 0.6 : 1)
-                            .scaleEffect(value.isZero ? 0.85 : 1)
-                            .frame(width: 20, height: 15, alignment: .leading)
-                    }
-                case .brightness:
-                    Image(systemName: "sun.max.fill")
-                        .contentTransition(.symbolEffect)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                case .backlight:
-                    Image(systemName: "keyboard")
-                        .contentTransition(.symbolEffect)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                case .mic:
-                    Image(systemName: "mic")
-                        .symbolVariant(value > 0 ? .none : .slash)
+            switch eventType {
+            case .volume:
+                if icon.isEmpty {
+                    Image(systemName: SpeakerSymbol(value))
                         .contentTransition(.interpolate)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                default:
-                    EmptyView()
+                        .symbolVariant(value > 0 ? .none : .slash)
+                        .frame(width: 20, height: 15, alignment: .leading)
+                } else {
+                    Image(systemName: icon)
+                        .contentTransition(.interpolate)
+                        .opacity(value.isZero ? 0.6 : 1)
+                        .scaleEffect(value.isZero ? 0.85 : 1)
+                        .frame(width: 20, height: 15, alignment: .leading)
+                }
+            case .brightness:
+                Image(systemName: "sun.max.fill")
+                    .contentTransition(.symbolEffect)
+                    .frame(width: 20, height: 15)
+                    .foregroundStyle(.white)
+            case .backlight:
+                Image(systemName: "keyboard")
+                    .contentTransition(.symbolEffect)
+                    .frame(width: 20, height: 15)
+                    .foregroundStyle(.white)
+            case .mic:
+                Image(systemName: "mic")
+                    .symbolVariant(value > 0 ? .none : .slash)
+                    .contentTransition(.interpolate)
+                    .frame(width: 20, height: 15)
+                    .foregroundStyle(.white)
+            default:
+                EmptyView()
             }
-            if (eventType != .mic) {
+            if eventType != .mic {
                 DraggableProgressBar(value: $value)
             } else {
                 Text("Mic \(value > 0 ? "unmuted" : "muted")")
@@ -71,19 +72,19 @@ struct SystemEventIndicatorModifier: View {
         .symbolVariant(.fill)
         .imageScale(.large)
     }
-    
+
     func SpeakerSymbol(_ value: CGFloat) -> String {
-        switch(value) {
-            case 0:
-                return "speaker.slash"
-            case 0...0.3:
-                return "speaker.wave.1"
-            case 0.3...0.8:
-                return "speaker.wave.2"
-            case 0.8...1:
-                return "speaker.wave.3"
-            default:
-                return "speaker.wave.2"
+        switch value {
+        case 0:
+            return "speaker.slash"
+        case 0 ... 0.3:
+            return "speaker.wave.1"
+        case 0.3 ... 0.8:
+            return "speaker.wave.2"
+        case 0.8 ... 1:
+            return "speaker.wave.3"
+        default:
+            return "speaker.wave.2"
         }
     }
 }
@@ -91,10 +92,10 @@ struct SystemEventIndicatorModifier: View {
 struct DraggableProgressBar: View {
     @EnvironmentObject var vm: BoringViewModel
     @Binding var value: CGFloat
-    
+
     @State private var isDragging = false
     @State private var dragOffset: CGFloat = 0
-    
+
     var body: some View {
         VStack {
             GeometryReader { geo in
@@ -140,11 +141,11 @@ struct DraggableProgressBar: View {
             .frame(height: Defaults[.inlineHUD] ? isDragging ? 8 : 5 : isDragging ? 9 : 6)
         }
     }
-    
+
     private func updateValue(gesture: DragGesture.Value, in geometry: GeometryProxy) {
         let dragPosition = gesture.location.x
         let newValue = dragPosition / geometry.size.width
-        
+
         value = max(0, min(newValue, 1))
     }
 }

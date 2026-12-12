@@ -1,5 +1,5 @@
 //
-//  AirDrop+View.swift
+//  AirDropView.swift
 //  NotchDrop
 //
 //  Created by 秋星桥 on 2024/7/8.
@@ -10,10 +10,10 @@ import UniformTypeIdentifiers
 
 struct AirDropView: View {
     @EnvironmentObject var vm: BoringViewModel
-    
+
     @State var trigger: UUID = .init()
     @State var targeting = false
-    
+
     var body: some View {
         dropArea
             .onDrop(of: [.data], isTargeted: $vm.dropZoneTargeting) { providers in
@@ -23,7 +23,7 @@ struct AirDropView: View {
                 return true
             }
     }
-    
+
     var dropArea: some View {
         Rectangle()
             .fill(.white.opacity(0.1))
@@ -33,7 +33,7 @@ struct AirDropView: View {
             .aspectRatio(1, contentMode: .fit)
             .contentShape(Rectangle())
     }
-    
+
     var dropLabel: some View {
         VStack(spacing: 8) {
             Image(systemName: "airplayaudio")
@@ -58,7 +58,7 @@ struct AirDropView: View {
             }
         }
     }
-    
+
     func beginDrop(_ providers: [NSItemProvider]) {
         assert(!Thread.isMainThread)
         guard let urls = providers.interfaceConvert() else { return }

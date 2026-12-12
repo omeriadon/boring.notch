@@ -1,5 +1,5 @@
 {
-  "originHash" : "2741287b65cf0758abd89baadf314f5f8cbfcb46cb8d236a83f98731e5501ee3",
+  "originHash" : "ba005cc92a19a11fde2447e0e45937277ea22a295f12da703edc27a5845875af",
   "pins" : [
     {
       "identity" : "defaults",
@@ -103,7 +103,7 @@
     {
       "identity" : "theboringworkernotifier",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/TheBoredTeam/TheBoringWorkerNotifier.git",
+      "location" : "https://github.com/Alexander5015/TheBoringWorkerNotifier.git",
       "state" : {
         "branch" : "main",
         "revision" : "bc2b292c88035dcfc41fc7e3d8021689e624d137"

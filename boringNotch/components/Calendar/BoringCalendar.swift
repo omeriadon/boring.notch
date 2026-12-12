@@ -12,10 +12,10 @@ struct Config: Equatable {
     //    var count: Int = 10  // 3 days past + today + 7 days future
     var past: Int = 7
     var future: Int = 14
-    var steps: Int = 1  // Each step is one day
+    var steps: Int = 1 // Each step is one day
     var spacing: CGFloat = 0
     var showsText: Bool = true
-    var offset: Int = 2  // Number of dates to the left of the selected date
+    var offset: Int = 2 // Number of dates to the left of the selected date
 }
 
 struct WheelPicker: View {
@@ -32,7 +32,7 @@ struct WheelPicker: View {
                 let spacerNum = config.offset
                 let dateCount = totalDateItems()
                 let totalItems = dateCount + 2 * spacerNum
-                ForEach(0..<totalItems, id: \.self) { index in
+                ForEach(0 ..< totalItems, id: \.self) { index in
                     if index < spacerNum || index >= spacerNum + dateCount {
                         // Leading/trailing spacers sized to match a date cell
                         Spacer()
@@ -59,10 +59,10 @@ struct WheelPicker: View {
         }
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
-        .scrollTargetBehavior(.viewAligned)  // Ensures scroll view snaps the centered view
+        .scrollTargetBehavior(.viewAligned) // Ensures scroll view snaps the centered view
         .safeAreaPadding(.horizontal)
         .sensoryFeedback(.alignment, trigger: haptics)
-        .onChange(of: scrollPosition) { oldValue, newValue in
+        .onChange(of: scrollPosition) { _, newValue in
             if !byClick {
                 handleScrollChange(newValue: newValue, config: config)
             } else {
@@ -102,7 +102,7 @@ struct WheelPicker: View {
         .id(id)
     }
 
-    private func dayText(date: String, isToday: Bool, isSelected: Bool) -> some View {
+    private func dayText(date: String, isToday _: Bool, isSelected: Bool) -> some View {
         Text(date)
             .font(.caption)
             .foregroundColor(isSelected ? .white : Color(white: 0.65))
@@ -128,7 +128,7 @@ struct WheelPicker: View {
         guard let newIndex = newValue else { return }
         let spacerNum = config.offset
         let dateCount = totalDateItems()
-        guard (spacerNum..<(spacerNum + dateCount)).contains(newIndex) else { return }
+        guard (spacerNum ..< (spacerNum + dateCount)).contains(newIndex) else { return }
         let date = dateForItemIndex(index: newIndex, spacerNum: spacerNum)
         if !Calendar.current.isDate(date, inSameDayAs: selectedDate) {
             selectedDate = date
@@ -138,7 +138,7 @@ struct WheelPicker: View {
         }
     }
 
-    private func scrollToToday(config: Config) {
+    private func scrollToToday(config _: Config) {
         let today = Date()
         byClick = true
         scrollPosition = indexForDate(today)
@@ -146,6 +146,7 @@ struct WheelPicker: View {
     }
 
     // MARK: - Index/Date mapping with steps and spacers
+
     private func indexForDate(_ date: Date) -> Int {
         let spacerNum = config.offset
         let cal = Calendar.current
@@ -199,26 +200,23 @@ struct CalendarView: View {
 
                 ZStack(alignment: .top) {
                     WheelPicker(selectedDate: $selectedDate, config: Config())
-						.mask(
-							HStack(spacing: 0) {
+                        .mask(
+                            HStack(spacing: 0) {
+                                LinearGradient(gradient:
+                                    Gradient(
+                                        colors: [Color.black.opacity(0), Color.black]),
+                                    startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: 15)
 
-								LinearGradient(gradient:
-												Gradient(
-													colors: [Color.black.opacity(0), Color.black]),
-											   startPoint: .leading, endPoint: .trailing
-								)
-								.frame(width: 15)
+                                Rectangle().fill(Color.black)
 
-								Rectangle().fill(Color.black)
-
-								LinearGradient(gradient:
-												Gradient(
-													colors: [Color.black, Color.black.opacity(0)]),
-											   startPoint: .leading, endPoint: .trailing
-								)
-								.frame(width: 15)
-							}
-						)
+                                LinearGradient(gradient:
+                                    Gradient(
+                                        colors: [Color.black, Color.black.opacity(0)]),
+                                    startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: 15)
+                            }
+                        )
                 }
             }
 
@@ -226,7 +224,7 @@ struct CalendarView: View {
                 events: calendarManager.events
             )
             if filteredEvents.isEmpty {
-				Spacer(minLength: 0)
+                Spacer(minLength: 0)
                 EmptyEventsView()
                 Spacer(minLength: 0)
             } else {
@@ -276,11 +274,10 @@ struct EventListView: View {
     @ObservedObject private var calendarManager = CalendarManager.shared
     let events: [EventModel]
 
-
     static func filteredEvents(events: [EventModel]) -> [EventModel] {
         events.filter { event in
             if event.type.isReminder {
-                if case .reminder(let completed) = event.type {
+                if case let .reminder(completed) = event.type {
                     return !completed || !Defaults[.hideCompletedReminders]
                 }
             }
@@ -293,7 +290,6 @@ struct EventListView: View {
     }
 
     var body: some View {
-		
         List {
             ForEach(filteredEvents) { event in
                 Button(action: {
@@ -314,31 +310,29 @@ struct EventListView: View {
         .scrollIndicators(.never)
         .scrollContentBackground(.hidden)
         .background(Color.clear)
-		.mask {
-			VStack(spacing: 0) {
-				LinearGradient(gradient:
-								Gradient(
-									colors: [Color.black.opacity(0), Color.black]),
-							   startPoint: .top, endPoint: .bottom
-				)
-				.frame(height: 10)
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(gradient:
+                    Gradient(
+                        colors: [Color.black.opacity(0), Color.black]),
+                    startPoint: .top, endPoint: .bottom)
+                    .frame(height: 10)
 
-				Rectangle().fill(Color.black)
+                Rectangle().fill(Color.black)
 
-				LinearGradient(gradient:
-								Gradient(
-									colors: [Color.black, Color.black.opacity(0)]),
-							   startPoint: .top, endPoint: .bottom
-				)
-				.frame(height: 10)
-			}
-		}
+                LinearGradient(gradient:
+                    Gradient(
+                        colors: [Color.black, Color.black.opacity(0)]),
+                    startPoint: .top, endPoint: .bottom)
+                    .frame(height: 10)
+            }
+        }
     }
 
     private func eventRow(_ event: EventModel) -> some View {
         if event.type.isReminder {
             let isCompleted: Bool
-            if case .reminder(let completed) = event.type {
+            if case let .reminder(completed) = event.type {
                 isCompleted = completed
             } else {
                 isCompleted = false
@@ -358,7 +352,7 @@ struct EventListView: View {
                         ),
                         color: Color(event.calendar.color)
                     )
-                    .opacity(1.0)  // Ensure the toggle is always fully opaque
+                    .opacity(1.0) // Ensure the toggle is always fully opaque
                     HStack {
                         Text(event.title)
                             .font(.callout)
@@ -375,7 +369,7 @@ struct EventListView: View {
                         isCompleted
                             ? 0.4
                             : event.start < Date.now && Calendar.current.isDateInToday(event.start)
-                                ? 0.6 : 1.0
+                            ? 0.6 : 1.0
                     )
                 }
                 .padding(.vertical, 4)
@@ -462,5 +456,5 @@ struct ReminderToggle: View {
     CalendarView()
         .frame(width: 215, height: 130)
         .background(.black)
-		.environmentObject(BoringViewModel())
+        .environmentObject(BoringViewModel())
 }

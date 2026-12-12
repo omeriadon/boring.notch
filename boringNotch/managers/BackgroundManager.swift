@@ -10,20 +10,20 @@ import SwiftUI
 
 @MainActor
 class BackgroundManager: ObservableObject {
-	static let shared = BackgroundManager()
+    static let shared = BackgroundManager()
 
-	private init() {}
+    private init() {}
 
-	var background: some View {
-		if Defaults[.backgroundIsBlack] {
-			return AnyView(
-				Color.black
-			)
-		} else {
-			return AnyView(
-				Color.black.opacity(Defaults[.backgroundBlackGradient])
-					.background(.ultraThinMaterial)
-			)
-		}
-	}
+    var background: some View {
+        if Defaults[.backgroundIsBlack] {
+            return AnyView(
+                Color.black
+            )
+        } else {
+            return AnyView(
+                Color.black.opacity(Defaults[.backgroundBlackGradient])
+                    .background(.ultraThinMaterial)
+            )
+        }
+    }
 }
